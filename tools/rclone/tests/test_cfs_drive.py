@@ -55,6 +55,9 @@ class CfsDriveTest(unittest.TestCase):
             "SHIM_HOOK_APPEND",
             "SHIM_HOOK_DONE",
             "SHIM_HOOK_NTH",
+            "SHIM_HOOK_MTIME_SHIFT",
+            "SHIM_HOOK_MOVE_TO",
+            "SHIM_HOOK_TIMES",
         ):
             self.env.pop(k, None)
 
@@ -396,6 +399,8 @@ class CfsDriveTest(unittest.TestCase):
         when: str = "after",
         append: bool = False,
         nth: int = 1,
+        mtime_shift: float | None = None,
+        move_to: str | None = None,
     ):
         env = {
             "SHIM_HOOK_CMD": cmd,
@@ -408,6 +413,10 @@ class CfsDriveTest(unittest.TestCase):
             env["SHIM_HOOK_APPEND"] = "1"
         if nth > 1:
             env["SHIM_HOOK_NTH"] = str(nth)
+        if mtime_shift is not None:
+            env["SHIM_HOOK_MTIME_SHIFT"] = str(mtime_shift)
+        if move_to is not None:
+            env["SHIM_HOOK_MOVE_TO"] = str(self.root / move_to)
         return env
 
     # N1: rollback never clobbers another writer (ver-4 codetest/race_rollback)
@@ -640,6 +649,148 @@ class CfsDriveTest(unittest.TestCase):
         self.assertIn("CONFLICT", err)
         self.assertIn("NOT in the log", err)
         self.assertEqual((self.root / "x.log").read_bytes(), b"l1\nother\n")
+
+    # F3 (ver-5 #3): the 120 s identity guard at the settle re-read
+    def test_append_refuses_when_exact_bytes_carry_a_far_modtime(self):
+        # Before the settle re-read (lsjson #7) the log is rewritten with exactly our
+        # bytes under a modtime 300 s off: identity can't be judged, so no re-append.
+        self.put("g.log", b"l1\n")
+        rc, out, err = self.tool(
+            "append",
+            self.local("frag.txt", b"mine\n"),
+            self.r("g.log"),
+            "--settle",
+            "0.2",
+            **self.hook(
+                "lsjson", "g.log", b"l1\nmine\n", when="before", nth=7, mtime_shift=-300
+            ),
+        )
+        self.assertEqual(rc, 2, err)
+        self.assertEqual(out, "")
+        self.assertIn("REFUSED", err)
+        self.assertIn("probably in the log", err)
+        self.assertTrue((self.tmp / "hook.done").exists())
+        self.assertEqual(self.copytos(), 1)  # no second upload
+        self.assertEqual((self.root / "g.log").read_bytes(), b"l1\nmine\n")
+
+    def test_append_redone_when_exact_bytes_carry_a_near_other_modtime(self):
+        # Inside 120 s, the same bytes under another modtime are another writer's
+        # identical upload over ours: append again (the guard's other side).
+        self.put("g.log", b"l1\n")
+        rc, out, err = self.tool(
+            "append",
+            self.local("frag.txt", b"mine\n"),
+            self.r("g.log"),
+            "--settle",
+            "0.2",
+            **self.hook(
+                "lsjson", "g.log", b"l1\nmine\n", when="before", nth=7, mtime_shift=-60
+            ),
+        )
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["attempts"], 2)
+        self.assertEqual((self.root / "g.log").read_bytes(), b"l1\nmine\nmine\n")
+
+    # F4 (ver-5 #4): the log is renamed before the settle re-read: never re-append
+    def test_append_refuses_when_renamed_before_settle(self):
+        for create in (False, True):
+            with self.subTest(create=create):
+                self.put("m.log", b"l1\n")
+                for f in ("m.log.renamed", "frag.txt"):
+                    (self.root / f).unlink(missing_ok=True)
+                (self.tmp / "hook.done").unlink(missing_ok=True)
+                Path(f"{self.tmp / 'hook.done'}.n").unlink(missing_ok=True)
+                self.log.unlink(missing_ok=True)
+                extra = ["--create"] if create else []
+                rc, out, err = self.tool(
+                    "append",
+                    self.local("frag.txt", b"mine\n"),
+                    self.r("m.log"),
+                    "--settle",
+                    "0.2",
+                    *extra,
+                    **self.hook(
+                        "lsjson",
+                        "m.log",
+                        b"",
+                        when="before",
+                        nth=7,
+                        move_to="m.log.renamed",
+                    ),
+                )
+                self.assertEqual(rc, 2, err)
+                self.assertEqual(out, "")
+                self.assertIn("REFUSED", err)
+                self.assertIn("gone at the settle re-read", err)
+                self.assertIn("check it", err)
+                self.assertTrue((self.tmp / "hook.done").exists())
+                self.assertEqual(self.copytos(), 1)  # never uploaded again
+                self.assertFalse((self.root / "m.log").exists())  # not recreated
+                self.assertEqual(
+                    (self.root / "m.log.renamed").read_bytes(), b"l1\nmine\n"
+                )
+                (self.root / "m.log.renamed").unlink()
+
+    # F2 (ver-5 #2): more retries, spread by randomized backoff
+    def test_append_default_retries_and_backoff_bounds(self):
+        code = (
+            "import sys, random, json; sys.path.insert(0, sys.argv[1]); "
+            "import cfs_drive as c; rng = random.Random(7); "
+            "print(json.dumps([c.APPEND_RETRIES, c.BACKOFF_CAP, "
+            "[[c.backoff(k, rng) for k in range(1, c.APPEND_RETRIES + 1)] "
+            "for _ in range(200)]]))"
+        )
+        p = subprocess.run(  # noqa: S603
+            [sys.executable, "-c", code, str(TOOL.parent)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        retries, cap, runs = json.loads(p.stdout)
+        self.assertEqual(retries, 10)
+        caps = [min(cap, 0.5 * 2 ** (k - 1)) for k in range(1, retries + 1)]
+        self.assertEqual(sum(caps), 37.5)  # documented worst-case total wait
+        for run in runs:
+            for d, c in zip(run, caps, strict=True):
+                self.assertGreaterEqual(d, c / 2)
+                self.assertLessEqual(d, c)
+        # jitter: the waits differ between writers
+        self.assertGreater(len({round(r[4], 6) for r in runs}), 150)
+        rc, out, _ = self.tool("append", "--help")
+        self.assertIn("default 10", " ".join(out.split()))
+
+    def test_append_rides_out_six_collisions(self):
+        # Another writer appends right after each of our first 6 reads. The old budget
+        # (5 retries, 6 attempts) exited 3 here; the default 10 retries get through.
+        self.put("c.log", b"l1\n")
+        rc, out, err = self.tool(
+            "append",
+            self.local("frag.txt", b"mine\n"),
+            self.r("c.log"),
+            "--settle",
+            "0",
+            SHIM_HOOK_TIMES="6",
+            **self.hook("cat", "c.log", b"other\n", append=True),
+        )
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["attempts"], 7)
+        self.assertEqual(
+            (self.root / "c.log").read_bytes(), b"l1\n" + b"other\n" * 6 + b"mine\n"
+        )
+        for f in ("hook.done", "hook.done.fired"):
+            (self.tmp / f).unlink()
+        rc, _, err = self.tool(
+            "append",
+            self.local("frag.txt", b"late\n"),
+            self.r("c.log"),
+            "--retries",
+            "2",
+            SHIM_HOOK_TIMES="3",
+            **self.hook("cat", "c.log", b"x\n", append=True),
+        )
+        self.assertEqual(rc, 3, err)  # retries out: exit 3, lines NOT in the log
+        self.assertIn("NOT in the log", err)
+        self.assertNotIn(b"late", (self.root / "c.log").read_bytes())
 
     # R2-4: a same-name twin after write --create is a CONFLICT, never ok
     def test_create_twin_after_upload_is_conflict(self):

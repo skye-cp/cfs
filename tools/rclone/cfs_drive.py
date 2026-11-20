@@ -21,6 +21,7 @@ of retries (its lines are not in the log).
                                       read via the API, append, guarded write;
                                       re-read and retry on a concurrent change;
                                       after S seconds check ours is still there
+                                      (refuse, not re-append, if the name is gone)
   moveto SRC DST                      rename one object; refuse if DST exists
   trash REMOTE [--id ID]              move one object to Drive trash and
                                       confirm it in the trash listing
@@ -42,6 +43,7 @@ import hashlib
 import json
 import os
 import posixpath
+import random
 import subprocess  # noqa: S404 - rclone is the API client; argv lists only
 import shutil
 import sys
@@ -53,6 +55,13 @@ from pathlib import Path
 RCLONE = os.environ.get("CFS_DRIVE_RCLONE", "rclone")
 NOT_FOUND = ("directory not found", "object not found", "file not found")
 TEXT_SUFFIXES = (".md", ".log", ".yaml", ".yml", ".txt", ".json", ".csv")
+# append retries: the wait before retry k (k = 1..N) is drawn from [cap/2, cap] with
+# cap = min(BACKOFF_CAP, BACKOFF_BASE * 2 ** (k - 1)) ("equal jitter"), so writers that
+# collided once spread out instead of colliding again in lockstep. With the default
+# 10 retries the waits add up to 18.75-37.5 s; see README § append for the full budget.
+APPEND_RETRIES = 10
+BACKOFF_BASE = 0.5
+BACKOFF_CAP = 5.0
 
 
 class Refused(Exception):
@@ -457,7 +466,16 @@ def still_mine(remote: str, new: bytes, mtime: float, wait: float) -> bool:
         return (
             True  # still busy: later writers build on what they read; theirs check too
         )
-    if now is None or not now[0].startswith(new):
+    if now is None:
+        # The name is gone (renamed, moved or trashed) after our upload. Our lines
+        # were uploaded and may be in the renamed file: appending again would write
+        # them twice, and with --create would start a new file holding only them.
+        raise Refused(
+            f"{remote} is gone at the settle re-read, {wait:g} s after our upload "
+            "(renamed, moved or trashed?). Not appending again: our lines were "
+            "uploaded and are probably in the renamed file, check it"
+        )
+    if not now[0].startswith(new):
         return False
     if len(now[0]) > len(new):
         return True  # someone appended after our upload
@@ -482,6 +500,12 @@ def check_growth(remote: str, seen: int, size: int) -> int:
     return size
 
 
+def backoff(retry: int, rng: random.Random | None = None) -> float:
+    """Seconds to wait before retry number RETRY (1-based): equal jitter, capped."""
+    cap = min(BACKOFF_CAP, BACKOFF_BASE * 2 ** (retry - 1))
+    return cap / 2 + (rng or random).uniform(0, cap / 2)
+
+
 def cmd_append(
     fragment: str,
     remote: str,
@@ -503,7 +527,7 @@ def cmd_append(
         body = b""
         for attempt in range(1, retries + 2):
             if attempt > 1:
-                time.sleep(min(8.0, 0.5 * 2 ** (attempt - 2)))
+                time.sleep(backoff(attempt - 1))
             try:
                 got = read_state(remote)
                 if got is None:
@@ -852,7 +876,11 @@ def main(argv: list[str] | None = None) -> int:
         "--text", action="store_true", help="REMOTE has no known text suffix"
     )
     ap.add_argument(
-        "--retries", type=int, default=5, help="re-read and retry this many times"
+        "--retries",
+        type=int,
+        default=APPEND_RETRIES,
+        help=f"re-read and retry this many times (default {APPEND_RETRIES}; "
+        "randomized backoff between tries)",
     )
     ap.add_argument("--preimage-dir", help="save each replaced body here")
     ap.add_argument(

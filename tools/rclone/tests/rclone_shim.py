@@ -15,6 +15,12 @@ Environment knobs (all optional):
                             SHIM_HOOK_WHEN=before|after (default after);
                             SHIM_HOOK_DONE=<file> marks that it fired;
                             SHIM_HOOK_NTH=<n> fires at the n-th <cmd> instead (default 1)
+                            SHIM_HOOK_TIMES=<n> fires at each of the first n <cmd>s
+                            (default 1; another writer that keeps colliding);
+                            SHIM_HOOK_MTIME_SHIFT=<s> then sets that file's modtime
+                            to <s> seconds from now (same bytes, another modtime);
+                            SHIM_HOOK_MOVE_TO=<path> renames SHIM_HOOK_PATH there
+                            instead of writing (a rename by another agent)
 """
 
 import json
@@ -22,6 +28,7 @@ import os
 import subprocess  # noqa: S404
 import sys
 import tempfile
+import time
 
 REAL = os.environ.get("SHIM_REAL_RCLONE", "rclone")
 args = sys.argv[1:]
@@ -44,12 +51,26 @@ def hook(when: str) -> None:
         open(cnt, "w").write(str(n))
         if n != nth:
             return
+    times = int(os.environ.get("SHIM_HOOK_TIMES", "1"))
+    fired = 0
+    if times > 1:
+        cnt = done + ".fired"
+        fired = int(open(cnt).read()) + 1 if os.path.exists(cnt) else 1
+        open(cnt, "w").write(str(fired))
+    path = os.environ["SHIM_HOOK_PATH"]
+    if os.environ.get("SHIM_HOOK_MOVE_TO"):
+        os.rename(path, os.environ["SHIM_HOOK_MOVE_TO"])
+        open(done, "w").close()
+        return
     data = os.environ["SHIM_HOOK_DATA"].encode()
-    with open(
-        os.environ["SHIM_HOOK_PATH"],
-        "ab" if os.environ.get("SHIM_HOOK_APPEND") else "wb",
-    ) as f:
+    with open(path, "ab" if os.environ.get("SHIM_HOOK_APPEND") else "wb") as f:
         f.write(data)
+    if fired and fired < times:
+        return  # fire again at the next <cmd>
+    shift = os.environ.get("SHIM_HOOK_MTIME_SHIFT")
+    if shift:
+        t = time.time() + float(shift)
+        os.utime(path, (t, t))
     open(done, "w").close()
 
 
