@@ -77,6 +77,8 @@ For each test case:
    - Explicit constraint: "Do not read or explore any files in this repository. Use only the storage paths and information provided in this prompt. Do not look for documentation, configuration files, or reference materials."
    - The agent must work within the mock paths — do not create folders outside them
 
+**Live cases.** A case marked *(live)* is executed, not described. The runner builds its environment inside a temporary directory — for a git backend: a bare repository as the remote, seeded with a mock Memory and Admin, a clone as the declared mirror where the case has one, and a config that points at them — and never uses real storage or a real repository. It spawns the agents the case asks for at the same time, each with `SKILL.md`, that config and its own input, and judges the outcome from the environment itself, not from what the agents report.
+
 In both modes:
 2. Collect the agent's reported decisions (entity, domain, category, filename, location, etc.).
 3. Do not share expected outcomes with the test agent.

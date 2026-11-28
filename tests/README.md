@@ -33,6 +33,8 @@ Follow `flows/admin/test.md`. The test flow:
 4. Compares the agent's decisions against expected outcomes
 5. Reports pass/fail per case and category
 
+Cases marked *(live)* are executed in a scratch environment that the runner builds and discards; see the test flow.
+
 ## Important
 
 - Each test agent must run in a **separate context** — no access to expected answers.
