@@ -64,7 +64,7 @@ The set is extensible — additional fields may be added as new platforms surfac
 
 ### Remote backends
 
-Declared with a backend-specific type (currently `gdrive`) plus type-specific fields. No `match:` block — a remote backend is active wherever the agent has a capability for it.
+Declared with a backend-specific type (currently `gdrive` or `git`) plus type-specific fields. No `match:` block — a remote backend is active wherever the agent has a capability for it.
 
 A remote backend may declare a `mirrors:` map — per-machine local paths that surface its content. An entry is either a path (a **read-only** mirror) or a mapping with `path` and `writable: true` (a **writable** mirror):
 
@@ -80,6 +80,21 @@ backends:
 ```
 
 Mirror semantics are governed by `refs/admin/safety.md` § Backend dispatch — reads may use any mirror; mutations go through the backend's API, directly or through a writable mirror. The agent uses the mirror entry whose key matches the active local backend (its `path` when the entry is a mapping); if no key matches, dispatch is API-only.
+
+A `type: git` backend is a git repository: `remote:` is the repository's URL, and the path in an address is relative to the repository root. A `mirrors:` entry, on a machine that keeps one, is that machine's clone. No mirror is needed: any session that can reach the remote can read and write.
+
+```yaml
+backends:
+  notes:
+    type: git
+    remote: https://git.example.com/you/notes.git
+    mirrors:
+      laptop_a: ~/Repos/notes        # optional: this machine's clone
+
+admin: notes:Admin
+knowledge:
+  memory: notes:Memory
+```
 
 ## Active-backend determination
 

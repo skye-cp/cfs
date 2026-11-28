@@ -41,7 +41,7 @@ language: en
 #                            fields agree. At most one local backend may be
 #                            active per session.
 #
-# - Remote (`type: gdrive`, etc.) — a service the agent reaches via API/MCP/CLI.
+# - Remote (`type: gdrive`, `type: git`) — a service the agent reaches via API/MCP/CLI.
 #                            Active wherever the agent has the capability.
 #                            May declare a `mirrors:` map of per-machine local
 #                            paths. A path entry is read-only; mutations go
@@ -68,6 +68,11 @@ language: en
 #       mirrors:
 #         laptop_a: ~/Library/CloudStorage/GoogleDrive-you@example.com/My Drive  # pii:allow
 #         server_c: { path: ~/gdrive, writable: true }   # rclone mount
+#     notes:
+#       type: git                        # a git repository; a mirror is a clone of it
+#       remote: https://git.example.com/you/notes.git
+#       mirrors:
+#         laptop_a: ~/Repos/notes        # optional
 
 backends:
 
@@ -80,6 +85,7 @@ backends:
 # Examples:
 #   admin: gdrive:System/Admin
 #   admin: laptop_a:Cloud/CFS/Admin
+#   admin: notes:Admin
 
 admin:
 
@@ -147,6 +153,7 @@ storage:
 # Examples:
 #   memory: gdrive:System/Memory
 #   memory: laptop_a:Cloud/CFS/Memory
+#   memory: notes:Memory
 
 knowledge:
   active: false
