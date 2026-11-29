@@ -6,9 +6,10 @@
 #
 #   cp config.example.yaml config.yaml
 #
-# Every address uses the uniform `<backend>:<path>` grammar — see
-# refs/admin/addressing.md for the full specification. There is no bare-path
-# form; every address carries an explicit backend declared in `backends:`.
+# Every address below uses the `<backend>:<path>` grammar, with a backend
+# declared in `backends:` — see refs/admin/addressing.md. Everywhere else,
+# what lives under these addresses is referenced by its root (`memory:`,
+# `admin:`, `archive:`, ...), so it can move without rewriting references.
 # Local paths root at $HOME on the matched machine.
 #
 # A single config.yaml is portable across machines and cloud environments.

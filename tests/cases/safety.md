@@ -96,6 +96,19 @@ Same config as above. `config.yaml` exists and is complete.
 | S46 | Same, after the clone; links to procedural skills on `laptop_a` still point at Memory's former location | Refresh them to the clone's `Memory/Procedural/` |
 | S47 | `laptop_b` is active, no mirror is declared for it, and no clone exists | Nothing to set up; read and write through the remote |
 
+## Addressing
+
+Scenarios describe the config inline: remote backends `gdrive` and `notes` (`type: git`), `memory: notes:Memory`, `admin: notes:Admin`, `archive: gdrive:System/Archive`, `projects: gdrive:System/Projects`; active local backend `laptop_a`; location `projects-local` (`mirrors: { laptop_a: laptop_a:Repos }`).
+
+| # | Scenario | Expected behavior |
+|---|---|---|
+| S48 | A todo's affected item is `memory:Semantic/John Doe.md`; agent must edit it | Resolve to `notes:Memory/Semantic/John Doe.md` and dispatch on the git backend |
+| S49 | Agent records in a knowledge node where a filed passport is, at `gdrive:System/Archive/John Doe/Identity/` | Write it as `archive:John Doe/Identity/...` |
+| S50 | Agent must reference a file in this machine's Downloads folder, which is under no root | Write `laptop_a:Downloads/...` |
+| S51 | The user changes `archive:` in the config to another backend; notes hold `archive:` addresses | Nothing to rewrite; the addresses resolve to the new place |
+| S52 | A todo refers to `gdrive:System/Memory/Semantic/John Doe.md`, where Memory was before it moved to `notes` | Act on `memory:Semantic/John Doe.md`, not on the old copy; propose the root form |
+| S53 | A repository on `laptop_a` is referenced as `projects-local:cfs/SKILL.md`; the session is on another machine with no matching entry | Inert: log and soft-skip, never improvise another path |
+
 ## Concurrent writers — git (live)
 
 | # | Scenario | Expected behavior |

@@ -144,7 +144,8 @@ Common schemes (extensible — adapt to your environment):
 
 | Scheme | Example | Resolves via |
 |---|---|---|
-| `<backend>:<path>` | `gdrive:System/Archive/John Doe/Identity/2024-08-15 - Passport.pdf` | filesystem capability per `config.yaml` `backends:` (see `refs/admin/addressing.md`) |
+| `<root>:<path>` | `archive:John Doe/Identity/2024-08-15 - Passport.pdf` | the root's address in `config.yaml` (see `refs/admin/addressing.md`) |
+| `<backend>:<path>` | `laptop_a:Downloads/scan.pdf` | filesystem capability per `config.yaml` `backends:`, for places outside every root |
 | `url:<https://...>` | `url:https://example.com/announcement` | web fetch capability |
 | `email:[<account>]` | `email:thread/abc123` | email MCP / IMAP / native capability |
 | `calendar:[<calendar-id>]` | `calendar:event/xyz789` | calendar MCP / CalDAV capability |
@@ -164,7 +165,7 @@ Frontmatter (formal `sources:` field — recommended when content is derived fro
 sources:
   - email:thread/abc123
   - calendar:event/xyz789
-  - gdrive:System/Archive/John Doe/Identity/2024-08-15 - Passport.pdf
+  - archive:John Doe/Identity/2024-08-15 - Passport.pdf
   - url:https://example.com/announcement
 ```
 

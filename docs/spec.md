@@ -358,7 +358,7 @@ Episodic and semantic notes are bare markdown files within their type folder. Pr
 
 Knowledge nodes use faceted metadata — enabling retrieval by entity, date, type, domain, source, relationship, or any combination — without the filesystem needing to encode those dimensions. The metadata vocabulary starts from Dublin Core (the established minimal standard for any digital object) and extends with domain-specific fields as needed.
 
-**Source references** use scheme-prefixed addresses pointing at data wherever it lives — filesystem (`<backend>:<path>`), web (`url:`), email (`email:`), calendar (`calendar:`), or service-specific app schemes (`notion:`, `slack:`, `figma:`, etc.). Schemes are extensible; CFS does not enumerate exhaustively. Resolution is the agent's responsibility — use whatever capability the environment provides (MCP, native, installed CLI, bundled tool). See `refs/knowledge/nodes.md` for the convention and `refs/admin/addressing.md` for the filesystem grammar.
+**Source references** use scheme-prefixed addresses pointing at data wherever it lives — filesystem (`<root>:<path>`, `<backend>:<path>`), web (`url:`), email (`email:`), calendar (`calendar:`), or service-specific app schemes (`notion:`, `slack:`, `figma:`, etc.). Schemes are extensible; CFS does not enumerate exhaustively. Resolution is the agent's responsibility — use whatever capability the environment provides (MCP, native, installed CLI, bundled tool). See `refs/knowledge/nodes.md` for the convention and `refs/admin/addressing.md` for the filesystem grammar.
 
 ## Multi-source design
 
@@ -477,7 +477,7 @@ When any flow inspects the storage for a class (looking for existing entities, c
 
 ### Address syntax
 
-Every address in `config.yaml`, admin files, and knowledge nodes follows a uniform `<backend>:<path>` grammar — see `refs/admin/addressing.md` for the full specification. There is no bare-path form; every address carries an explicit backend prefix.
+Every address in `config.yaml`, admin files, and knowledge nodes follows a uniform `<prefix>:<path>` grammar — see `refs/admin/addressing.md` for the full specification. The prefix is a root (a place the config names, such as `memory` or `archive`) or a backend. References use roots, so they hold when a root moves to another backend; backend addresses say where the roots are and name places outside them. There is no bare-path form.
 
 Backends fall into two classes. **Local** backends (`type: local`) represent a filesystem on a specific machine and declare a `match:` block of identifying signals (hostname, etc.) so the agent can determine which local backend, if any, is active in the current session. Local paths root at `$HOME` on the matched machine. **Remote** backends (`type: gdrive`, `type: git`) represent services reached via API/MCP/CLI capabilities; they may declare a `mirrors:` map of per-machine local paths (for a git backend, the machine's clone) used for reads. An entry may be declared writable to record a mount that writes through the backend's API (e.g. rclone), but CFS performs every mutation through the API itself: a mount's listing and file sizes can be stale, so it is never a write path or the base of an edit.
 
