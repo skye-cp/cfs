@@ -115,9 +115,9 @@ Initializes or verifies a CFS environment: configuration, storage scaffolding, a
 Cause: User specified addresses that don't exist yet or are misspelled.
 Solution: Create the directories via the appropriate capability for the backend, or correct the addresses. Confirm with the user.
 
-**Backend-prefixed address but backend not declared**
-Cause: An address uses a scheme prefix (e.g., `gdrive:...`) but no matching entry exists under `backends:`.
-Solution: Declare the backend in `config.yaml`, or change the address to use a declared backend.
+**Address prefix is neither a root nor a declared backend**
+Cause: An address uses a prefix (e.g., `gdrive:...`) but it is not a root and no matching entry exists under `backends:`.
+Solution: Declare the backend in `config.yaml`, or change the address to use a root or a declared backend.
 
 **No capability available for a configured backend**
 Cause: The agent has no native, MCP, CLI, or installable bundled option that speaks the backend's API in this environment.

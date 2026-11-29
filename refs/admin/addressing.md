@@ -6,20 +6,31 @@ The address grammar used throughout CFS — in `config.yaml`, in admin files (`s
 
 ## Grammar
 
-Every CFS address is `<backend>:<path>`.
+Every CFS address is `<prefix>:<path>`. Forward slashes separate the path's components; no leading `/`. There is no bare-path form. The prefix is one of two kinds:
 
-- **`<backend>`** — name of a backend declared in `config.yaml` `backends:`. Lowercase, identifier-safe (letters, digits, `_`, `-`). User-chosen.
-- **`<path>`** — backend-relative path. Forward slashes separate components. No leading `/`.
-
-There is no bare-path form. Every address carries an explicit backend.
+- **A root** — a place `config.yaml` names. The path is relative to that place: `memory:Semantic/John Doe.md`.
+- **A backend** — a name declared in `config.yaml` `backends:`. The path is relative to the backend: `gdrive:System/Archive`. Lowercase, identifier-safe (letters, digits, `_`, `-`). User-chosen.
 
 ```
-gdrive:System/Archive
-laptop_a:Repos/cfs
+memory:Episodic/2026-10-01-1300 - Discussed File Organization with User.md
+archive:John Doe/Identity/2024-08-15 - Passport.pdf
 laptop_b:Downloads
 ```
 
-A prefix that does not match a declared backend is not a CFS address (e.g., `https://...`, `s3://...`, `mailto:...`). Flows do not attempt to resolve such strings as addresses.
+A prefix that matches neither a root nor a declared backend is not a CFS address (e.g., `https://...`, `s3://...`, `mailto:...`). Flows do not attempt to resolve such strings as addresses.
+
+## Roots
+
+| Root | Resolves to |
+|---|---|
+| `memory` | `knowledge.memory` |
+| `admin` | `admin` |
+| `archive`, `library`, `projects`, `unsorted` | the `storage` address of that name |
+| a location's name | that entry of `locations:` (§ Locations) |
+
+To resolve a root address, replace the root with the address the config gives it, then dispatch on the result: with `memory: gdrive:System/Memory`, `memory:Semantic/John Doe.md` is `gdrive:System/Memory/Semantic/John Doe.md`. A root with an empty path (`memory:`) is the place itself.
+
+Anything under a root is referenced by its root, in admin files, knowledge nodes, skills and repositories alike, so a reference stays correct when a root moves to another backend. Backend addresses are for `config.yaml` itself and for places outside every root, such as a folder of one machine (`laptop_b:Downloads`); a reference to one particular machine's copy names that machine's backend too (`laptop_b:Code/cfs`). An older reference that names a backend for what belongs to a root (`gdrive:System/Memory/...`), at the root's present address or a former one, means the root: act on the root. References between knowledge nodes are wikilinks (`refs/knowledge/nodes.md` § Links).
 
 ## Backends
 
@@ -135,13 +146,13 @@ Mirrors-form values are full addresses — the keyed local backend is convention
 
 ## Multi-machine sharing
 
-Because every address carries an explicit backend, the same `config.yaml` works across all environments. Each machine declares its own local backend; only the matching one is active per session. Cloud environments declare no local backends, so all `<machine>:` addresses are inert — the intended behavior.
+Because every address in it carries an explicit backend, the same `config.yaml` works across all environments. Each machine declares its own local backend; only the matching one is active per session. Cloud environments declare no local backends, so all `<machine>:` addresses are inert — the intended behavior.
 
 A knowledge node referencing `laptop_a:Repos/cfs/SKILL.md` is portable: on `laptop_a` it resolves; elsewhere it remains a typed reference.
 
 ## Constraints
 
-- Backend names must be unique across `backends:`.
+- Backend, location and source names must be unique, across the three as well as within each, and none may be one of the fixed roots (`memory`, `admin`, `archive`, `library`, `projects`, `unsorted`).
 - Backend names should not collide with common URI schemes (`http`, `https`, `file`, `mailto`, `ssh`, `git`, `ftp`, `sftp`, `data`, `tel`) — the collision is permitted by grammar but creates parsing ambiguity in node bodies.
 - Local backend names should be stable per machine (changing them invalidates existing addresses).
 

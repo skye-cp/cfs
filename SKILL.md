@@ -18,7 +18,7 @@ CFS is the agent's primary memory. Harnesses with internal memory systems need n
 - Check the session mode first. In a private session (incognito, ephemeral, no-persistence) CFS stays dormant unless the user explicitly opts in within that session; see `refs/admin/safety.md` § Private sessions.
 - Read `config.yaml` for active layers (`storage.active`, `knowledge.active`) and addresses. If `config.yaml` does not exist, or something it declares for this machine is missing (for example a mirror), follow `flows/admin/setup.md`.
 - See `refs/admin/safety.md` for operational rules — backend dispatch invariants, user consent, source protection, sensitive data handling.
-- See `refs/admin/addressing.md` for the `<backend>:<path>` grammar used in `config.yaml`, admin files, and knowledge nodes.
+- See `refs/admin/addressing.md` for the address grammar (`<root>:<path>`, `<backend>:<path>`) used in `config.yaml`, admin files, and knowledge nodes.
 - For any operation, use the best capability available in your environment — agent-native, MCP, installed CLI, or a CFS-bundled reference implementation under `tools/`. Bundled tools are optional and per-tool; install only what's needed.
 
 ## Execution
