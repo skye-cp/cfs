@@ -56,7 +56,7 @@ When already inside another flow's execution, that flow's "create a todo" instru
 **Objective:** Write a new pending todo conforming to `refs/admin/logging.md`.
 
 1. **Filename and body** — per `refs/admin/logging.md` § Todos. Source value for this flow is `todo flow (explicit invocation)`.
-2. Write the file. Verify it exists at the resolved path.
+2. Write the file and verify it per `refs/admin/safety.md` § Backend dispatch.
 
 ### Step 3: Update
 
@@ -65,18 +65,18 @@ When already inside another flow's execution, that flow's "create a todo" instru
 1. Read the existing todo.
 2. Apply the update — typically appending dated notes, refining the Description or Affected items, revising Suggested next steps as understanding evolves, or changing the Owner or Waiting on line.
 3. Do not rename the file. Status remains `pending`.
-4. Write and verify.
+4. Write and verify per `refs/admin/safety.md` § Backend dispatch.
 
 ### Step 4: Close
 
 **Objective:** Mark a pending todo as no longer needing future action.
 
-1. Locate the todo. Must be in `pending` state — if already `complete`, abort with a note.
+1. Locate the todo. Must be in `pending` state — if already `complete`, abort with a note. If a `complete` file of the same name exists beside the pending one, merge the pending's unique content into it with a dated note, then trash the pending.
 2. Append a `## Resolution` section to the body, in one of two shapes:
-   - **Resolved** — timestamp, action taken, outcome. Use when the work the todo described has been done.
-   - **Obsolete** — timestamp, reason no longer relevant, and a pointer to the superseding todo or state if applicable. Use when the todo was overtaken by later events.
+   - **Resolved** — timestamp with UTC offset, action taken, outcome. Use when the work the todo described has been done.
+   - **Obsolete** — timestamp with UTC offset, reason no longer relevant, and a pointer to the superseding todo or state if applicable. Use when the todo was overtaken by later events.
 3. Rename the file: replace `-pending-` with `-complete-`. No other parts of the filename change.
-4. Verify the new filename exists and the old one does not.
+4. Verify per `refs/admin/safety.md` § Backend dispatch: the complete name exists exactly once with the body you wrote, and the pending name is gone.
 
 ### Step 5: Log
 
@@ -127,14 +127,14 @@ Solution: Pick the layer where the action will land. If actions are split across
 
 **Existing todo not found by reference**
 Cause: Reference is ambiguous, layer guess is wrong, or the todo is already `-complete-`.
-Solution: List candidates by filename and ask. Never modify a `-complete-` todo to back-fill state; if reopening is intended, create a new pending todo that references the closed one.
+Solution: List candidates by filename and ask. Modify a `-complete-` todo only to merge content from its stale pending twin (Step 4) or to correct a stale or wrong field in its record (for example a `Waiting on` that is no longer true), each time with a dated note saying what changed and why. Never change its outcome or reopen it in place; if reopening is intended, create a new pending todo that references the closed one.
 
 ## References
 
 | Document | When to consult |
 |---|---|
 | `refs/admin/logging.md` | All steps — filename format, required fields, sensitivity rules |
-| `refs/admin/safety.md` | Step 1 — todos are self-managed admin state; user-data mutations referenced by a todo still require consent when acted on |
+| `refs/admin/safety.md` | Step 1 — todos are self-managed admin state; user-data mutations referenced by a todo still require consent when acted on. Steps 2–4 — backend dispatch. |
 | `refs/admin/addressing.md` | Step 1 — resolving `{admin}` and referencing affected items |
 | `config.yaml` | Step 1 — `admin:` address |
 | Inline-creating flows (`file`, `keep`, `rule`, `encode`, `reflect`) | When already inside one of these, prefer its inline todo guidance over dispatching here |

@@ -42,7 +42,7 @@ Highest level is the most severe level recorded within the file: `info` < `warn`
 ### Line format
 
 ```
-YYYY-MM-DDTHH:MM:SS [level]: [description]
+YYYY-MM-DDTHH:MM:SS±HH:MM [level]: [description]
 ```
 
 ### Levels
@@ -73,21 +73,21 @@ Logs and todos handle sensitive personal data. They must not become a shadow kno
 ### Example log
 
 ```
-2024-10-31T14:30:01 info: Processing data context: 2 items from laptop_a:Downloads
-2024-10-31T14:30:05 info: Unit 1/2: eDBV_2024.pdf
-2024-10-31T14:30:08 info: Content extracted — customs declaration identified
-2024-10-31T14:30:09 warn: Filename was misleading — routing and naming adjusted based on content
-2024-10-31T14:30:10 info: Routed to Archive/[entity]/Finance
-2024-10-31T14:30:11 info: Named per content and naming conventions
-2024-10-31T14:30:12 warn: Entity name may be incomplete — fuller name found in content
-2024-10-31T14:30:13 info: Todo created: entity_name_verification
-2024-10-31T14:30:14 info: Filed to Archive/J Doe/Finance/2024-10-31 - Customs Declaration.pdf
-2024-10-31T14:30:18 info: Unit 2/2: receipt_2024.pdf
-2024-10-31T14:30:20 info: Content extracted — purchase receipt, J Doe, 2024-10-15
-2024-10-31T14:30:21 info: Routed to Archive/J Doe/Finance, named: 2024-10-15 - Receipt.pdf
-2024-10-31T14:30:22 info: Filed. No issues.
-2024-10-31T14:30:25 info: Collection evaluation: 2 items in Archive/J Doe/Finance/ — below threshold.
-2024-10-31T14:30:26 info: Batch complete. 2 units filed, 2 warnings, 0 errors.
+2024-10-31T14:30:01-03:00 info: Processing data context: 2 items from laptop_a:Downloads
+2024-10-31T14:30:05-03:00 info: Unit 1/2: eDBV_2024.pdf
+2024-10-31T14:30:08-03:00 info: Content extracted — customs declaration identified
+2024-10-31T14:30:09-03:00 warn: Filename was misleading — routing and naming adjusted based on content
+2024-10-31T14:30:10-03:00 info: Routed to Archive/[entity]/Finance
+2024-10-31T14:30:11-03:00 info: Named per content and naming conventions
+2024-10-31T14:30:12-03:00 warn: Entity name may be incomplete — fuller name found in content
+2024-10-31T14:30:13-03:00 info: Todo created: entity_name_verification
+2024-10-31T14:30:14-03:00 info: Filed to Archive/J Doe/Finance/2024-10-31 - Customs Declaration.pdf
+2024-10-31T14:30:18-03:00 info: Unit 2/2: receipt_2024.pdf
+2024-10-31T14:30:20-03:00 info: Content extracted — purchase receipt, J Doe, 2024-10-15
+2024-10-31T14:30:21-03:00 info: Routed to Archive/J Doe/Finance, named: 2024-10-15 - Receipt.pdf
+2024-10-31T14:30:22-03:00 info: Filed. No issues.
+2024-10-31T14:30:25-03:00 info: Collection evaluation: 2 items in Archive/J Doe/Finance/ — below threshold.
+2024-10-31T14:30:26-03:00 info: Batch complete. 2 units filed, 2 warnings, 0 errors.
 ```
 
 ## Todos
@@ -109,13 +109,13 @@ Examples:
 2024-11-05-1015-complete-entity_name_incomplete_for_j_doe.md
 ```
 
-Status changes are reflected by renaming the file: `pending` → `complete`.
+Status changes are reflected by renaming the file: `pending` → `complete`. See `flows/admin/todo.md` Step 4.
 
 ### Content
 
 Free-form markdown with AI judgment. Always include:
 
-- **Datetime** — when created
+- **Datetime** — when created, with its UTC offset
 - **Source** — which flow and operation created it
 - **Description** — what needs attention and why
 - **Affected items** — paths to relevant files
@@ -133,7 +133,7 @@ Update the content as the todo progresses — add resolution notes, decisions ma
 ```markdown
 # Entity Name Verification
 
-Created: 2024-10-31T14:30
+Created: 2024-10-31T14:30-03:00
 Source: file flow (flows/storage/file.md)
 Owner: user
 

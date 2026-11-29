@@ -14,8 +14,8 @@ YAML frontmatter at the top of every node. Minimal required floor; type-specific
 |---|---|---|
 | `type` | `episodic` \| `semantic` \| `procedural` | Determines folder and required additions below |
 | `title` | string | Human-readable display title — for procedural, this is what Obsidian shows in graph view (since the file itself is `SKILL.md`); typically the dehyphenated, capitalized form of the skill name |
-| `created` | ISO 8601 datetime | When the node was first created |
-| `updated` | ISO 8601 datetime | Last modification — bump on every change |
+| `created` | ISO 8601 datetime with UTC offset | When the node was first created |
+| `updated` | ISO 8601 datetime with UTC offset | Last modification — bump on every change |
 
 ### Required by type
 
@@ -23,7 +23,7 @@ YAML frontmatter at the top of every node. Minimal required floor; type-specific
 
 | Field | Type | Notes |
 |---|---|---|
-| `datetime` | ISO 8601 datetime | When the event itself occurred (may differ from `created`) |
+| `datetime` | ISO 8601 datetime with UTC offset | When the event itself occurred (may differ from `created`) |
 
 **Semantic:**
 
@@ -65,9 +65,9 @@ Episodic:
 ---
 type: episodic
 title: Discussed File Organization with User
-datetime: 2026-10-01T13:00
-created: 2026-10-01T13:42
-updated: 2026-10-01T13:42
+datetime: 2026-10-01T13:00-03:00
+created: 2026-10-01T13:42-03:00
+updated: 2026-10-01T13:42-03:00
 tags: [john-doe, file-organization, decision]
 ---
 ```
@@ -79,8 +79,8 @@ Semantic:
 type: semantic
 title: John Doe Smith
 class: person
-created: 2026-04-26T21:00
-updated: 2026-10-01T13:00
+created: 2026-04-26T21:00-03:00
+updated: 2026-10-01T13:00-03:00
 tags: [colleague, acme-corp]
 ---
 ```
@@ -94,8 +94,8 @@ title: Draft YouTube Storyboard
 name: draft-youtube-storyboard
 description: Generate a storyboard for a YouTube video given topic, target length, and audience.
 aliases: [draft-youtube-storyboard]
-created: 2026-10-01T13:00
-updated: 2026-10-01T13:00
+created: 2026-10-01T13:00-03:00
+updated: 2026-10-01T13:00-03:00
 tags: [content-creation, video]
 ---
 ```

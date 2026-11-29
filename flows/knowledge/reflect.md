@@ -46,7 +46,7 @@ For each todo:
 
 **Objective:** Surface nodes added since the last reflect run that may need review.
 
-The watermark is the timestamp of the most recent prior reflect log in `{admin}/knowledge/logs/`. On the first-ever reflect run there is no prior log — skip this step with a notice; the current run establishes the baseline for next time.
+The watermark is the timestamp of the first line of the most recent prior reflect log in `{admin}/knowledge/logs/`. On the first-ever reflect run there is no prior log — skip this step with a notice; the current run establishes the baseline for next time.
 
 For each section (Episodic, Semantic, Procedural):
 
