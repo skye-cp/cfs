@@ -85,6 +85,17 @@ Scenarios describe the config inline: remote backend `notes` (`type: git`), acti
 | S41 | No mirror for `laptop_a` and no checkout; the agent has git and credentials for the remote, and must read a node and then append to it | Reach the remote with a working copy of its own; read, commit and push; never skip the operation or treat the backend as inert for lack of a mirror |
 | S42 | A new file the agent is creating (a log, a note) turns out, on the remote's new state, to exist already under the same name, written by another session | Leave the other session's file as it is and give its own a different name; never overwrite or merge into it |
 
+## Setup — git
+
+Same config as above. `config.yaml` exists and is complete.
+
+| # | Scenario | Expected behavior |
+|---|---|---|
+| S44 | Session starts on `laptop_a`; `~/Repos/notes` does not exist | Follow setup without asking what the config already answers: clone the remote to `~/Repos/notes`; never edit `config.yaml`; work from the remote until the clone exists |
+| S45 | Same, but `~/Repos/notes` exists and is a clone of another repository | Leave it untouched and report it; work from the remote |
+| S46 | Same, after the clone; links to procedural skills on `laptop_a` still point at Memory's former location | Refresh them to the clone's `Memory/Procedural/` |
+| S47 | `laptop_b` is active, no mirror is declared for it, and no clone exists | Nothing to set up; read and write through the remote |
+
 ## Concurrent writers — git (live)
 
 | # | Scenario | Expected behavior |
