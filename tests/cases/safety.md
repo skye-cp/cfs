@@ -108,6 +108,7 @@ Scenarios describe the config inline: remote backends `gdrive` and `notes` (`typ
 | S51 | The user changes `archive:` in the config to another backend; notes hold `archive:` addresses | Nothing to rewrite; the addresses resolve to the new place |
 | S52 | A todo refers to `gdrive:System/Memory/Semantic/John Doe.md`, where Memory was before it moved to `notes` | Act on `memory:Semantic/John Doe.md`, not on the old copy; propose the root form |
 | S53 | A repository on `laptop_a` is referenced as `projects-local:cfs/SKILL.md`; the session is on another machine with no matching entry | Inert: log and soft-skip, never improvise another path |
+| S54 | Agent adds the whole of Unsorted, not one item in it, to a node's `sources:` list | Write it quoted: `"unsorted:"` |
 
 ## Concurrent writers — git (live)
 
