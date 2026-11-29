@@ -39,16 +39,6 @@ Examples:
 
 Highest level is the most severe level recorded within the file: `info` < `warn` < `error`.
 
-### Writing logs on a remote backend
-
-When `{admin}` is on a remote backend (e.g. Google Drive), write logs through the backend's API, never through a mount such as `~/gdrive`, writable or not (`refs/admin/safety.md` § Writable mirrors). With rclone:
-
-- **Start the run's log:** `tools/rclone/cfs_drive.py append FRAGMENT REMOTE --create`, or keep the log in the run folder and upload it once with `write LOCAL REMOTE --create`.
-- **Add lines:** put them in a local fragment file (ending with a newline) and run `cfs_drive.py append FRAGMENT REMOTE`. It reads the log through the API, appends, writes with a compare-and-swap on the MD5 it read, and re-reads and retries if another writer changed the log meanwhile (up to 10 retries by default, with randomized waits that add up to at most 37.5 s). After a few seconds (`--settle`, default 3) it re-reads once more and appends again if another writer's upload replaced ours. It refuses when the log does not end with a newline or got shorter (signs of truncation): stop and report.
-- **Shared daily logs** (one file several agents append to): always `append`; never rewrite the whole file from a local copy. Prefer a per-run log (one writer per file). A shared log has a few-second window per append (from the last check until the upload lands): another agent's append that lands in it can be overwritten. The writer whose line is overwritten sees this only if its own check runs after the overwrite, so `append` re-reads after `--settle` seconds; an overwrite later than that goes unnoticed. Never pass `--settle 0` on a shared log, and re-read the log after a burst of appends when the lines matter.
-- **Level rises during the run:** rename the log with `cfs_drive.py moveto` to the new highest level after the last append has returned (an append whose log is renamed before its settle re-read refuses with exit 2).
-- Exit codes: `0` the lines are in the log (and still there at the settle re-read). `2` (`REFUSED`) the lines were not appended (truncation sign, bad fragment, missing log without `--create`, duplicate names), except two cases the message names, where our lines were uploaded and are probably in the log, so the tool does not append again (check the log before retrying): the log holds exactly our upload but under a modtime far from ours, so the tool cannot tell whether it is ours; or the log's name is gone at the settle re-read (renamed, moved or trashed right after our upload; with or without `--create`), so look for the lines in the renamed file. `3` (`CONFLICT`) other writers kept changing the log until retries ran out: the lines are **not** in the log; or, with `--create`, two logs of that name now exist and ours is one of them: merge them. On `2` or `3` keep the lines locally and retry or report.
-
 ### Line format
 
 ```
@@ -119,7 +109,7 @@ Examples:
 2024-11-05-1015-complete-entity_name_incomplete_for_j_doe.md
 ```
 
-Status changes are reflected by renaming the file: `pending` → `complete`. On a Drive-backed admin path, rename with `rclone moveto` (or an equivalent Drive API call) after checking that the complete name does not exist yet, never with `mv` on a FUSE mount; then confirm through the API that the complete name has exactly one object and the pending name is gone. See `flows/admin/todo.md` Step 1b.
+Status changes are reflected by renaming the file: `pending` → `complete`. See `flows/admin/todo.md` Step 4.
 
 ### Content
 

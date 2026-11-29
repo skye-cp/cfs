@@ -2,7 +2,7 @@
 
 Optional wrapper around the rclone CLI. Use it when a CFS backend (`{admin}`, the knowledge layer, storage) is on Google Drive and rclone is the available API client. It does not replace `tools/gdrive/` (the bundled Drive API tool).
 
-`cfs_drive.py` implements the guarded read-modify-write that `refs/admin/safety.md` § Writable mirrors requires. Every subcommand prints one JSON line on success and exits `2` with `REFUSED: …` on stderr when a guard fails. Exit `3` with `CONFLICT: …` means another writer got in the way and the tool left everything as it is: its content reached the file right after our upload (`write`), a `--create` left two same-name objects (all IDs are listed), or `append` ran out of retries against other writers. Treat either as an incomplete operation: re-read, redo the edit (merge twins first), and check the result.
+`cfs_drive.py` implements the guarded read-modify-write that `refs/admin/safety.md` § Backend dispatch requires (Guarded edits). Every subcommand prints one JSON line on success and exits `2` with `REFUSED: …` on stderr when a guard fails. Exit `3` with `CONFLICT: …` means another writer got in the way and the tool left everything as it is: its content reached the file right after our upload (`write`), a `--create` left two same-name objects (all IDs are listed), or `append` ran out of retries against other writers. Treat either as an incomplete operation: re-read, redo the edit (merge twins first), and check the result.
 
 | Command | Does | Refuses when |
 |---|---|---|
@@ -17,7 +17,31 @@ Optional wrapper around the rclone CLI. Use it when a CFS backend (`{admin}`, th
 | `restore REMOTE_DIR --id ID [--name NEW]` | brings one trashed object back into `REMOTE_DIR` under its trashed name minus a `.cfs-trash-<ID>` suffix, or under `NEW`. **Before anything moves**, an API listing must show that name free. `rclone backend untrash` restores *everything* trashed in a folder and ignores filters, so the tool moves the object by ID into an empty `.cfs-restore-<ID>` folder, untrashes there and moves it back by ID. It then lists the temp folder (live and trashed) and, only if empty, **deletes it permanently** (`rmdir --drive-use-trash=false`): a trashed temp folder would come back with any later untrash of the parent. Also renames an object already restored by hand | not a Drive remote; the ID is in neither the folder nor its trash; a folder; `NEW` is not a plain name; **the target name is taken: nothing is moved, the object stays in trash; pass `--name NEW`**; the temp folder exists and is not empty (live or trashed); the name gets taken while restoring (the object is put back in trash); size/MD5 differ afterwards |
 | `lsjson REMOTE_DIR` | authoritative folder listing | a name occurs twice |
 
-Limits:
+## Commands by action
+
+| Action | With `cfs_drive.py` | Plain rclone equivalent |
+|---|---|---|
+| List (authoritative) | `lsjson gdrive:…/todo/` (refuses on duplicate names) | `rclone lsjson --hash gdrive:…/todo/` |
+| Read (base of an edit) | `read REMOTE LOCAL --state STATE` | `rclone lsjson --hash` then `rclone cat` |
+| Create | `write LOCAL REMOTE --create` (refuses if the name exists; exit 3 if a same-name twin appears after the upload: merge the twins) | `rclone lsjson` (name absent), then `rclone copyto` |
+| Update (same file ID) | `write LOCAL REMOTE --base STATE --preimage-dir DIR` | re-list and compare ID/size/MD5/modtime with your read, then `rclone copyto` |
+| Rename `-pending-` → `-complete-` | `moveto SRC DST` (refuses if DST exists) | `rclone lsjson` (DST absent), then `rclone moveto` |
+| Trash | `trash REMOTE` or, for a duplicated name, `trash REMOTE --id ID` (sits in trash as `<name>.cfs-trash-<ID>`) | `rclone deletefile --drive-use-trash`; for a duplicate, `rclone backend moveid` to a unique name first |
+| Restore from trash | `restore FOLDER --id ID [--name NEW]` (strips the `.cfs-trash-<ID>` suffix, or uses `NEW`; if that name is taken it refuses before moving anything and the object stays in trash; deletes its empty temp folder permanently) | list the target name first (must be absent); `rclone backend untrash` restores everything trashed in a folder: move the ID into an empty folder first, then move it back and remove that folder |
+| Append a line (logs) | `append FRAGMENT REMOTE [--create]` | read, append, then the Update row |
+
+After a trash, the ID is gone from the folder and listed by `rclone lsjson --drive-trashed-only`. A successful local write to a mount, or a read-back through it, confirms nothing: the mount can agree with a buffer that disagrees with Drive. A close done as `mv` or `os.replace` on a mount can leave the pending object in place and create a second complete one.
+
+## Writing logs
+
+- **Start the run's log:** `cfs_drive.py append FRAGMENT REMOTE --create`, or keep the log in the run folder and upload it once with `write LOCAL REMOTE --create`.
+- **Add lines:** put them in a local fragment file (ending with a newline) and run `cfs_drive.py append FRAGMENT REMOTE`. It reads the log through the API, appends, writes with a compare-and-swap on the MD5 it read, and re-reads and retries if another writer changed the log meanwhile (up to 10 retries by default, with randomized waits that add up to at most 37.5 s). After a few seconds (`--settle`, default 3) it re-reads once more and appends again if another writer's upload replaced ours. It refuses when the log does not end with a newline or got shorter (signs of truncation): stop and report.
+- **Shared daily logs** (one file several agents append to): always `append`; never rewrite the whole file from a local copy. Prefer a per-run log (one writer per file). A shared log has a few-second window per append (from the last check until the upload lands): another agent's append that lands in it can be overwritten. The writer whose line is overwritten sees this only if its own check runs after the overwrite, so `append` re-reads after `--settle` seconds; an overwrite later than that goes unnoticed. Never pass `--settle 0` on a shared log, and re-read the log after a burst of appends when the lines matter.
+- **Level rises during the run:** rename the log with `cfs_drive.py moveto` to the new highest level after the last append has returned (an append whose log is renamed before its settle re-read refuses with exit 2).
+- Exit codes: `0` the lines are in the log (and still there at the settle re-read). `2` (`REFUSED`) the lines were not appended (truncation sign, bad fragment, missing log without `--create`, duplicate names), except two cases the message names, where our lines were uploaded and are probably in the log, so the tool does not append again (check the log before retrying): the log holds exactly our upload but under a modtime far from ours, so the tool cannot tell whether it is ours; or the log's name is gone at the settle re-read (renamed, moved or trashed right after our upload; with or without `--create`), so look for the lines in the renamed file. `3` (`CONFLICT`) other writers kept changing the log until retries ran out: the lines are **not** in the log; or, with `--create`, two logs of that name now exist and ours is one of them: merge them. On `2` or `3` keep the lines locally and retry or report.
+
+## Limits
+
 - Drive has no server-side compare-and-swap through rclone. Each write has a window of a few seconds, from its last check until its upload has landed. Another writer's upload that lands in that window is **overwritten, and this tool reports success** (`test_toctou_window_is_a_documented_limit`).
 - When `CONFLICT` is actually seen: only by a writer whose post-write listing runs **after** the other upload has landed. If writer A's upload is overwritten by B's after A's post-write check, A has already reported `ok` and B sees its own body: both report `ok` and A's edit is lost silently. `write` cannot catch this. `append` catches it with its settle re-read if B's upload lands within `--settle` seconds of A's check; later than that, it is lost silently too. Keep the window small: read, edit and write in one step.
 - Shared logs (several agents appending to one file): a concurrent append in the same few seconds can still be lost. Prefer one log file per run (one writer each); keep `--settle` at its default or longer for shared files, never `0`; after a burst of appends, re-read the log if the lines matter. Three-writer corner case not caught: another writer uploads a byte-identical copy of our line from the old base and a third appends on top before our re-read.
@@ -26,7 +50,9 @@ Limits:
 - Google-native Docs/Sheets have no MD5 and are refused.
 - The tool never reads rclone's credentials.
 
-Tests (rclone's local backend plus a fault-injecting shim for duplicates, concurrent writers and failed or short uploads; `trash`/`restore` run against `tests/mockdrive.py`, a small Drive model with IDs, trash and recursive untrash):
+## Tests
+
+Python 3.10 or newer. They use rclone's local backend plus a fault-injecting shim for duplicates, concurrent writers and failed or short uploads; `trash`/`restore` run against `tests/mockdrive.py`, a small Drive model with IDs, trash and recursive untrash:
 
 ```
 python3 -m unittest discover -s tools/rclone/tests -v
