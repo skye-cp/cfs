@@ -28,7 +28,7 @@ A prefix that matches neither a root nor a declared backend is not a CFS address
 | `archive`, `library`, `projects`, `unsorted` | the `storage` address of that name |
 | a location's name | that entry of `locations:` (§ Locations) |
 
-To resolve a root address, replace the root with the address the config gives it, then dispatch on the result: with `memory: gdrive:System/Memory`, `memory:Semantic/John Doe.md` is `gdrive:System/Memory/Semantic/John Doe.md`. A root with an empty path (`memory:`) is the place itself.
+To resolve a root address, replace the root with the address the config gives it, then dispatch on the result: with `memory: gdrive:System/Memory`, `memory:Semantic/John Doe.md` is `gdrive:System/Memory/Semantic/John Doe.md`. A root with an empty path (`memory:`) is the place itself. In YAML, quote it (`"memory:"`): unquoted, a bare root reads as a key.
 
 Anything under a root is referenced by its root, in admin files, knowledge nodes, skills and repositories alike, so a reference stays correct when a root moves to another backend. Backend addresses are for `config.yaml` itself and for places outside every root, such as a folder of one machine (`laptop_b:Downloads`); a reference to one particular machine's copy names that machine's backend too (`laptop_b:Code/cfs`). An older reference that names a backend for what belongs to a root (`gdrive:System/Memory/...`), at the root's present address or a former one, means the root: act on the root. References between knowledge nodes are wikilinks (`refs/knowledge/nodes.md` § Links).
 
