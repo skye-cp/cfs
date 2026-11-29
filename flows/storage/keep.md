@@ -44,7 +44,7 @@ For each todo:
 
 **Objective:** Surface items added or modified since the last keep run that may need review — items dropped in directly, edits made outside CFS flows, or sync artifacts that slipped through.
 
-The watermark is the timestamp of the most recent prior keep log in `{admin}/storage/logs/` (filename format `YYYY-MM-DD-HHMM-<level>-keep.log`). On the first-ever keep run there is no prior log — skip this step with a notice; the current run establishes the baseline for next time.
+The watermark is the timestamp of the first line of the most recent prior keep log in `{admin}/storage/logs/` (filename format `YYYY-MM-DD-HHmm-<level>-keep.log`). On the first-ever keep run there is no prior log — skip this step with a notice; the current run establishes the baseline for next time.
 
 For each configured storage address:
 

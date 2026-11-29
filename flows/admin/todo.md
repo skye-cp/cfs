@@ -73,8 +73,8 @@ When already inside another flow's execution, that flow's "create a todo" instru
 
 1. Locate the todo. Must be in `pending` state — if already `complete`, abort with a note. If a `complete` file of the same name exists beside the pending one, merge the pending's unique content into it with a dated note, then trash the pending.
 2. Append a `## Resolution` section to the body, in one of two shapes:
-   - **Resolved** — timestamp, action taken, outcome. Use when the work the todo described has been done.
-   - **Obsolete** — timestamp, reason no longer relevant, and a pointer to the superseding todo or state if applicable. Use when the todo was overtaken by later events.
+   - **Resolved** — timestamp with UTC offset, action taken, outcome. Use when the work the todo described has been done.
+   - **Obsolete** — timestamp with UTC offset, reason no longer relevant, and a pointer to the superseding todo or state if applicable. Use when the todo was overtaken by later events.
 3. Rename the file: replace `-pending-` with `-complete-`. No other parts of the filename change.
 4. Verify per `refs/admin/safety.md` § Backend dispatch: the complete name exists exactly once with the body you wrote, and the pending name is gone.
 
