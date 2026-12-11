@@ -149,7 +149,7 @@ Solution: This is a design-level change — redirect to `dev/develop.md` for a r
 
 **User asks to run reconciliation immediately but keep would touch many items**
 Cause: A broad rule change implies a large number of renames or moves.
-Solution: Proceed — keep will surface each destructive action via todos per `refs/admin/safety.md`. The user approves or queues per item; nothing is executed silently.
+Solution: Proceed — keep will surface each destructive action via todos per `refs/admin/safety.md`. The user approves the listed plan or single items, or queues them; nothing is executed silently.
 
 ## References
 

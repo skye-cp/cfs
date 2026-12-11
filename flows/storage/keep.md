@@ -113,7 +113,7 @@ Solution: Present to the user with full context and suggested options. Do not gu
 
 **Large number of items need renaming**
 Cause: A rule was established or changed after items were filed under the old pattern.
-Solution: Create a todo with the full scope (count, sample of before→after, rule driving the change). Bulk renames require approval.
+Solution: Create a todo that lists every before→after and the rule driving the change. Bulk renames require approval.
 
 **Existing structure contradicts a rule**
 Cause: A rule was added or changed after items were organized differently.
