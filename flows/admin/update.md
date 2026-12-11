@@ -9,7 +9,7 @@ Maintains the CFS project repository itself (flows, refs, docs, tools). This flo
 Default strategy is conservative:
 - Read-only preflight first.
 - Fast-forward update only (no implicit merge/rebase).
-- Explicit user confirmation before any mutating git operation.
+- Explicit user confirmation before any mutating git operation, except a fast-forward the user asked for on a clean tree (Step 4).
 
 ## Prerequisites
 
@@ -31,7 +31,7 @@ Default strategy is conservative:
 - Baseline snapshot: current branch, local HEAD commit, upstream target commit, dirty/divergence status.
 - Update plan with risk classification and required approvals.
 - If applied: repository updated to new commit (or explicitly aborted), plus post-update impact summary.
-- If applied and accepted: active agent/session context refreshed by re-reading updated CFS entry files before continuing normal work.
+- If applied: active agent/session context refreshed by re-reading updated CFS entry files before continuing normal work.
 - If rollback requested and approved: repository returned to checkpoint commit.
 - Execution log in `{admin}/admin/logs/` (mandatory).
 
@@ -97,7 +97,7 @@ Default strategy is conservative:
 
 **Objective:** Obtain explicit approval and create rollback metadata before mutating.
 
-1. Ask for explicit confirmation to apply update with the proposed method.
+1. When the user asked for the update and the preflight verdict is `safe` (clean tree, fast-forward), the request is the approval. Otherwise ask for explicit confirmation to apply the update with the proposed method.
 2. Before mutation, ensure rollback anchor is explicit:
    - `before_sha` recorded,
    - branch name recorded.
@@ -124,10 +124,10 @@ Default strategy is conservative:
    - what changed,
    - what may affect this user's setup,
    - suggested follow-up flow executions (e.g., bootstrap/setup checks).
-3. If the user keeps the updated version, refresh runtime context in the current session before continuing:
+3. Refresh runtime context in the current session before continuing:
    - re-read `SKILL.md` and any changed files relevant to upcoming operations (changed flows/refs/tools docs),
    - treat the refreshed files as authoritative for subsequent decisions in this session.
-4. Ask user whether to keep this version or rollback to `before_sha`.
+4. Report the result, and that a rollback to `before_sha` is available (Step 7).
 
 ### Step 7: Rollback (optional, explicit)
 
@@ -148,7 +148,7 @@ Actions:
 1. **Baseline** — branch tracks `origin/main`, tree clean, `before_sha` recorded.
 2. **Preflight** — safe to proceed.
 3. **Fetch and analyze** — upstream is 4 commits ahead; changed files include `BOOTSTRAP.md` and `SKILL.md`; bootstrap review suggested.
-4. **Confirm** — user approves.
+4. **Confirm** — the user asked for the update and the preflight is safe: no further question.
 5. **Apply** — fast-forward succeeds.
 6. **Post-update** — summary presented with recommendation to review bootstrap applicability.
 
