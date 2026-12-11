@@ -1,6 +1,6 @@
 # Logging
 
-How to record operations and actionable items. Every flow execution must be logged.
+How to record operations and actionable items. Every flow execution must be logged, with one exception: a `recall` or `find` that runs inside the per-turn rhythm and changes nothing writes no log. One the user asks for by name is logged.
 
 ---
 

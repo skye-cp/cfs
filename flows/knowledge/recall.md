@@ -1,6 +1,6 @@
 # Recall
 
-Surface relevant knowledge as context for the current task. Read-only — recall never modifies the knowledge layer. Log every execution per `refs/admin/logging.md`.
+Surface relevant knowledge as context for the current task. Read-only — recall never modifies the knowledge layer.
 
 ## Scope
 
@@ -19,7 +19,7 @@ Retrieves knowledge content relevant to a query, topic, entity, or task context.
 ## Output
 
 - Relevant knowledge content surfaced as context for the current task. Empty result if no relevant knowledge exists.
-- Execution log in `{admin}/knowledge/logs/` (mandatory).
+- Execution log in `{admin}/knowledge/logs/` when the user asked for the recall by name (`refs/admin/logging.md`).
 
 ## Instructions
 

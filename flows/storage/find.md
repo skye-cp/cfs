@@ -1,6 +1,6 @@
 # Find
 
-Retrieve items from the CFS storage layer. Log every execution per `refs/admin/logging.md`.
+Retrieve items from the CFS storage layer.
 
 ## Scope
 
@@ -17,7 +17,7 @@ Handles retrieval by specific query, by category/criteria, or by exploratory bro
 ## Output
 
 - Located item(s) with their full path(s) and relevant context.
-- Execution log in `{admin}/storage/logs/` (mandatory).
+- Execution log in `{admin}/storage/logs/` when the user asked for the find by name (`refs/admin/logging.md`).
 
 ## Instructions
 

@@ -85,6 +85,6 @@ These rules are protocol-agnostic. Flows do not need to know whether a given add
 ## Operational boundaries
 
 - **An approval covers only what it names.** One approval may cover a listed plan in which every action is named with its path. Run the actions one at a time and verify each before the next.
-- **Log everything.** Every flow execution must be logged per `refs/admin/logging.md`.
+- **Log everything.** Every flow execution must be logged per `refs/admin/logging.md`, which names the one exception.
 - **Err towards inaction on user data.** For filing (copy-only, corrections allowed later), prefer filing under a best guess with a todo over leaving the item unfiled. For any destructive operation, the default is to create a todo — proceeding without consent is a bug.
 - **Report anomalies.** Unexpected filesystem state (sync conflicts, permission errors, missing files) should be logged and escalated, not silently resolved.
