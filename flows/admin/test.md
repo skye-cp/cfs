@@ -39,12 +39,12 @@ If you cannot spawn isolated agents, **stop and report this limitation.** Do not
 
 ### Step 2: Confirm environment
 
-**Objective:** Verify the mock environment is correct and confirm with the user before proceeding.
+**Objective:** Verify the mock environment is correct.
 
 1. Read `tests/_mock/config.yaml` and report all configured paths.
 2. Verify the mock directories exist (Archive, Library, Projects, Admin).
 3. Verify mock admin files exist (targets.md, sources.md).
-4. Present the environment summary to the user or orchestrating agent and ask for confirmation before proceeding. Do not assume the environment is correct — it may have been modified.
+4. Put the environment summary at the top of the report. If a path or file checked above is missing, stop and report it.
 
 ### Step 3: Load test cases
 
@@ -115,6 +115,7 @@ Report format:
 - Entity: N/N
 - Safety: N/N
 - Keep: N/N
+- Find: N/N
 
 ### Failures (if any)
 [Case name]: expected [X], got [Y]
@@ -148,5 +149,5 @@ Solution: Use flexible matching for naming fields. Strict matching only for rout
 |---|---|
 | `refs/admin/safety.md` | All steps — operational safety rules |
 | `refs/admin/logging.md` | All steps — logging |
-| `tests/cases/` | Step 2 — test case definitions |
-| `tests/_mock/` | Step 3 — mock environment |
+| `tests/cases/` | Step 3 — test case definitions |
+| `tests/_mock/` | Step 2 — mock environment |

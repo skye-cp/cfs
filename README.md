@@ -88,6 +88,7 @@ Memory/
 | `setup` | Admin | Initialize or verify the environment |
 | `test` | Admin | Validate flows against test cases |
 | `update` | Admin | Update the CFS clone from upstream |
+| `todo` | Admin | Create, update, or close a todo outside another flow |
 
 CFS operations break into three modes — a default per-turn rhythm that runs silently around normal AI use, periodic maintenance for storage and knowledge health, and user-led configuration that captures policies for future operations. The modes below describe typical invocation patterns; any operation can also be requested directly by the user at any time.
 
@@ -169,7 +170,7 @@ For a fuller walkthrough — operations, what runs silently, staged ingestion, m
 
 - [docs/usage.md](docs/usage.md) — Day-to-day usage: operations, examples, first ingestion, maintenance.
 - [docs/spec.md](docs/spec.md) — Full design specification: rationale, structure, influences, open questions.
-- [flows/](flows/) — Operational flows: knowledge (recall, encode, reflect, direct), storage (find, file, keep, rule), admin (setup, test, update).
+- [flows/](flows/) — Operational flows: knowledge (recall, encode, reflect, direct), storage (find, file, keep, rule), admin (setup, test, update, todo).
 - [refs/](refs/) — Reference material organized by layer: admin (safety, logging), storage (routing, entities, naming, domains, categories, collections).
 - [SKILL.md](SKILL.md) — Agent entry point.
 

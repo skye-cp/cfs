@@ -178,11 +178,20 @@ knowledge:
 #                  to the harness login rather than a machine. Each value is
 #                  either a storage address (`<backend>:<path>`, for
 #                  filesystem sources) or a capability:
-#                    procedural:<skill>   connector:<name>
-#                    mcp:<server>         cli:<tool>
+#                    native:<service>     procedural:<skill>
+#                    connector:<name>     mcp:<server>   cli:<tool>
 #                  optionally followed by `#<locator>`, a selector the
 #                  capability itself defines
 #                  (e.g. `procedural:<reader-skill>#<locator>`).
+#                  `native:<service>` is the harness's own connector for a
+#                  service (gmail, google-calendar, microsoft-365, ...),
+#                  whatever the harness calls it; it carries no ids, and the
+#                  account is the source's own `account`. `connector:<name>`
+#                  names one exact connector of one harness. A value may be
+#                  a list, preferred first: the next one is used when the one
+#                  before cannot be.
+#   - `domain`   — optional; who governs the source. CFS does not use it;
+#                  a tool that decides where work may run can read it.
 #
 # A source with no access entry for the active backend is inert there — flows
 # soft-skip it. When the agent has no capability for a value, it surfaces the
@@ -205,9 +214,12 @@ knowledge:
 #     work-email:
 #       type: email
 #       account: you@work.example  # pii:allow
+#       domain: work
 #       access:
-#         any: connector:Gmail
-#         laptop_a: procedural:<reader-skill>#work/gmail
+#         any: native:gmail
+#         laptop_a:
+#           - native:gmail
+#           - procedural:<reader-skill>#work/gmail
 #     team-chat:
 #       type: chat
 #       access:

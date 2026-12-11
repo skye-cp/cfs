@@ -21,6 +21,8 @@
 
 ## Instructions
 
+[Numbered steps where the order matters or a later source overrides an earlier one. Otherwise the rules as a short list, with no steps.]
+
 ### Step 1: [Name]
 
 **Objective:** [What this step achieves.]
@@ -40,6 +42,8 @@
 
 ## Examples
 
+[Optional. Keep an example only where it pins a format the rules cannot state.]
+
 ### Example 1: [Scenario title]
 
 Input: [what was given]
@@ -51,6 +55,8 @@ Actions:
 Result: [outcome]
 
 ## Troubleshooting
+
+[Optional. Only what the instructions do not already say.]
 
 **[Problem description]**
 Cause: [why it happens]

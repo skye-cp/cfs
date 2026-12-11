@@ -1,6 +1,6 @@
 ---
 name: cfs
-description: "The agent's persistent personal memory and file system across sessions. Load on every turn — recall surfaces prior context, encode captures the turn's signal. Operations dispatch by trigger: file, find, keep, rule (storage); recall, encode, reflect, direct (knowledge); setup, test, update (admin)."
+description: "The agent's persistent personal memory and file system across sessions. Load on every turn — recall surfaces prior context, encode captures the turn's signal. Operations dispatch by trigger: file, find, keep, rule (storage); recall, encode, reflect, direct (knowledge); setup, test, update, todo (admin)."
 ---
 
 # CFS — Cognitive File System
@@ -23,35 +23,12 @@ CFS is the agent's primary memory. Harnesses with internal memory systems need n
 
 ## Execution
 
-How operations run, regardless of which branch below dispatched them.
+Routine memory and filing work stays out of the user's way.
 
-### Subagent delegation
-
-Operations split by execution mode. The goal is to keep the main thread clean of CFS chatter so the user's conversation isn't diverted by routine memory or filing work.
-
-- **Foreground** — `keep`, `reflect`, `rule`, `direct`, `setup`, `test`, `update`. User-driven or scheduled; the user wants to see the work. Use subagents only as internal parallelization within the flow when batching helps (e.g., `keep` fanning out across many todos), never as the outer execution shell.
-- **Subagent** — `recall`, `find`, `encode`, `file`. Whenever the harness supports subagents, run these in one so the main thread stays clean. The parent integrates returns by operation:
-  - `recall` / `find` return retrieved context — the parent weaves it into the response, no "found X" status line.
-  - `encode` / `file` return brief summaries of what changed — the parent surfaces a one-liner so the user is aware something was recorded or filed.
-
-Two chains run inline within their parent subagent rather than spawning siblings:
-
-- `file` → `encode` (when knowledge layer is active) — one file subagent does the whole chain and returns a single outcome.
-- `recall` → `find` fallback (fact-like miss in default rhythm) — one recall subagent returns consolidated context.
-
-The engage check (default rhythm Step 1) runs in the main thread before any recall subagent spawns — don't pay subagent latency on trivial turns.
-
-### Subagent contract
-
-A subagent returns:
-
-- `outcome_summary` — parent-surfacable content (retrieved context for recall/find; a brief one-liner for encode/file). Empty when nothing material happened.
-- `todos_created` — deferred items written to the admin todo path.
-- `consent_needed` — if the operation would cross a consent gate (per `refs/admin/safety.md`), the subagent halts at the gate and returns the prompt for the parent to surface. Subagents do not cross consent gates; the parent owns user-facing decisions.
-
-### Narration
-
-When operations run silently (subagent mode in default rhythm), surface only what the subagent returns as `outcome_summary`. Do not narrate routine recall, encode, or filing — status lines like "loading cfs", "recalling context", "encoding memory" are noise; silence is the target. Explicit operation invocations may report fully; the user asked and expects to see the work.
+- `recall` and `find` feed the response: weave in what they return, with no status line.
+- `encode` and `file` end with one line saying what was recorded or filed, and with nothing when nothing material changed. After a filing, `file` chains into `encode` when the knowledge layer is active.
+- Status lines such as "loading cfs", "recalling context" or "encoding memory" are noise. An operation the user asked for by name may report in full.
+- A consent gate (`refs/admin/safety.md` § User consent) is crossed only with the user's own answer. Work that runs away from the user's conversation stops at the gate and hands the question back.
 
 ## Operations
 
@@ -119,59 +96,6 @@ Respond to the user, perform the task, hold the conversation. Storage and knowle
 Skip if knowledge layer is inactive.
 
 If the turn produced something worth remembering — a decision, an event, new information about an entity, a process the user articulated — follow `flows/knowledge/encode.md`. Episodic is the conservative default; semantic and procedural fire conditionally per the encode flow's guidance.
-
-## Examples
-
-### Example 1: Explicit operation dispatch
-
-Input: "File this PDF I just dragged in."
-
-Actions:
-1. Trigger matches **file** in the Storage menu. Dispatch to `flows/storage/file.md` directly.
-
-Result: the file flow runs; encode chains at the end if knowledge is active.
-
-### Example 2: Implicit fact lookup (default rhythm)
-
-Input: "What's John Doe's passport number?"
-
-Actions:
-1. **Engage** — entity reference, fact about user's domain. Engage.
-2. **Recall** — read `Memory/Semantic/John Doe.md`; look for passport number.
-3. **Work** — recall returned nothing; storage is active, so fall back: `find` in `Archive/John Doe/Identity` for the passport document; extract the number.
-4. **Encode** — append the passport number to John Doe's semantic node; encode a brief episodic noting the lookup.
-
-Result: answer surfaced, knowledge enriched for next time.
-
-### Example 3: Project work (default rhythm)
-
-Input: "I'm starting NorthStar for Acme — quarterly metrics dashboard, due end of November."
-
-Actions:
-1. **Engage** — specific project, client, decision. Engage.
-2. **Recall** — surface any prior context on `Acme` or related projects.
-3. **Work** — conversational; no file operation needed.
-4. **Encode** — episodic for the kickoff; semantic nodes for `NorthStar` (new) and `Acme` (append project as relationship if exists).
-
-Result: project captured into knowledge for future recall.
-
-### Example 4: Trivial standalone (rhythm skipped)
-
-Input: "hi"
-
-Actions:
-1. **Engage check** — greeting, no user context. Skip rhythm.
-
-Result: no operations executed.
-
-### Example 5: Explicit knowledge maintenance
-
-Input: "Sweep the knowledge graph and surface anything worth attention."
-
-Actions:
-1. Trigger matches **reflect** in the Knowledge menu. Dispatch to `flows/knowledge/reflect.md` directly.
-
-Result: reflect runs Steps 1–6; produces todos for consent-gated mutations and writes its log.
 
 ## Storage structure
 

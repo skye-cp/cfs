@@ -1,6 +1,6 @@
 # Logging
 
-How to record operations and actionable items. Every flow execution must be logged.
+How to record operations and actionable items. Every flow execution must be logged, with one exception: a `recall` or `find` that runs inside the per-turn rhythm and changes nothing writes no log. One the user asks for by name is logged.
 
 ---
 
@@ -8,7 +8,7 @@ How to record operations and actionable items. Every flow execution must be logg
 
 Logs and todos live under per-section admin paths, resolved from the `admin:` field in `config.yaml`:
 
-- **Admin flows** (setup, test) — `{admin}/admin/logs/` and `{admin}/admin/todo/`
+- **Admin flows** (setup, test, update, todo) — `{admin}/admin/logs/` and `{admin}/admin/todo/`
 - **Storage layer flows** (file, find, keep, rule) — `{admin}/storage/logs/` and `{admin}/storage/todo/`
 - **Knowledge layer flows** (encode, recall, reflect, direct) — `{admin}/knowledge/logs/` and `{admin}/knowledge/todo/`
 
