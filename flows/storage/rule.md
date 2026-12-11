@@ -93,7 +93,7 @@ Does not cover:
 
 ### Example 1: New source rule
 
-Input: User says "Files from Corp Bank prefixed `INV-` are employer invoices, not personal. Route to Unimetrics, not to my personal entity."
+Input: User says "Files from Corp Bank prefixed `INV-` are employer invoices, not personal. Route to Acme Corp, not to my personal entity."
 
 Actions:
 1. **Understand** — entity-shift rule for a known prefix from a specific source; standing.
@@ -114,7 +114,7 @@ Actions:
 2. **Classify** — target rule.
 3. **Draft** — modify existing Receipts target in `{admin}/storage/targets.md`, update pattern, bump `updated`. Present; user confirms.
 4. **Commit** — modify `{admin}/storage/targets.md`.
-5. **Reconcile** — ~60 existing receipts follow the old pattern. User opts to run keep immediately, scoped to Receipts locations. Keep proposes each rename via todos per the unified consent rule.
+5. **Reconcile** — ~60 existing receipts follow the old pattern. User opts to run keep immediately, scoped to Receipts locations. Keep proposes each rename via todos per `refs/admin/safety.md` § User consent.
 6. **Verify** — entry updated; keep running; log written.
 
 Result: Target changed; retroactive renames pending user approval during keep.
