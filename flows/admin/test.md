@@ -115,6 +115,7 @@ Report format:
 - Entity: N/N
 - Safety: N/N
 - Keep: N/N
+- Find: N/N
 
 ### Failures (if any)
 [Case name]: expected [X], got [Y]
@@ -148,5 +149,5 @@ Solution: Use flexible matching for naming fields. Strict matching only for rout
 |---|---|
 | `refs/admin/safety.md` | All steps — operational safety rules |
 | `refs/admin/logging.md` | All steps — logging |
-| `tests/cases/` | Step 2 — test case definitions |
-| `tests/_mock/` | Step 3 — mock environment |
+| `tests/cases/` | Step 3 — test case definitions |
+| `tests/_mock/` | Step 2 — mock environment |

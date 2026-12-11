@@ -8,7 +8,7 @@ How to record operations and actionable items. Every flow execution must be logg
 
 Logs and todos live under per-section admin paths, resolved from the `admin:` field in `config.yaml`:
 
-- **Admin flows** (setup, test) — `{admin}/admin/logs/` and `{admin}/admin/todo/`
+- **Admin flows** (setup, test, update, todo) — `{admin}/admin/logs/` and `{admin}/admin/todo/`
 - **Storage layer flows** (file, find, keep, rule) — `{admin}/storage/logs/` and `{admin}/storage/todo/`
 - **Knowledge layer flows** (encode, recall, reflect, direct) — `{admin}/knowledge/logs/` and `{admin}/knowledge/todo/`
 

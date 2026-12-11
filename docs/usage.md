@@ -10,7 +10,7 @@ CFS operates through natural-language phrasing, not strict commands. Any AI agen
 
 ## Operations at a glance
 
-CFS organizes work into ten operations across three layers. Most are user-driven; two fire silently as part of normal conversation (see [What runs silently](#what-runs-silently)).
+CFS organizes work into twelve operations across three layers. Most are user-driven; two fire silently as part of normal conversation (see [What runs silently](#what-runs-silently)).
 
 ### Storage
 
@@ -36,6 +36,8 @@ CFS organizes work into ten operations across three layers. Most are user-driven
 |---|---|---|
 | **setup** | First-time setup or environment verification | *"set up CFS"*, *"verify the environment"* |
 | **test** | Validate flows against test cases | *"run the CFS tests"* |
+| **update** | Update the CFS clone from upstream | *"update CFS"*, *"pull latest CFS changes"* |
+| **todo** | Create, update or close a todo outside another flow | *"create a todo"*, *"close that todo"* |
 
 ## What runs silently
 

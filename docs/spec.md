@@ -206,7 +206,7 @@ Not a permanent storage class — a transient CFS-managed inbox. Items placed he
 
 Not a storage class — system state for CFS operations. A configurable path (see `config.yaml`) containing per-section operational state:
 
-- `admin/` — `logs/`, `todo/` (admin-flow execution state: setup, test)
+- `admin/` — `logs/`, `todo/` (admin-flow execution state: setup, test, update, todo)
 - `storage/` — `logs/`, `todo/`, `sources.md`, `targets.md` (storage-flow execution state and user-defined source/target rules; rule is a storage flow)
 - `knowledge/` — `logs/`, `todo/` (knowledge-flow execution state)
 
