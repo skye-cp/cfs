@@ -126,4 +126,4 @@ Memory / Episodic   / events, decisions, journal of activity              (date-
 | `refs/storage/` | Routing, entities, naming, domains, categories, collections |
 | `docs/` | Design specification and history |
 | `flows/` | Complete operational procedures |
-| `tools/` | Optional CFS-bundled reference implementations (gdrive backend, content extraction, OCR). See `tools/README.md` for the catalog and per-tool setup. |
+| `tools/` | Optional CFS-bundled reference implementations (gdrive and rclone Drive backends, gworks Gmail/Calendar, content extraction, OCR). See `tools/README.md` for the catalog and per-tool setup. |

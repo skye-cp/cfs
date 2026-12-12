@@ -421,7 +421,7 @@ CFS's specification, operational flows, and tools live in a project repository w
 Flows are organized by layer:
 - **Storage:** `file` (filing items), `find` (retrieval by browsing), `keep` (storage health), `rule` (record a user-directed source or target rule)
 - **Knowledge:** `encode` (creating knowledge nodes), `recall` (retrieval by search and traversal), `reflect` (knowledge health and consolidation), `direct` (record a user-issued directive about what to track and maintain)
-- **Admin:** `setup` (initialize/verify environment), `test` (validate flows against test cases), `update` (safely update the CFS project clone with preflight checks, impact review, and rollback option)
+- **Admin:** `setup` (initialize/verify environment), `test` (validate flows against test cases), `update` (safely update the CFS project clone with preflight checks, impact review, and rollback option), `todo` (create, update, or close a todo outside another flow)
 
 Project contributors use a separate flow at `dev/develop.md`, outside the runtime skill — git history is its audit trail.
 
@@ -581,7 +581,7 @@ Independent projects that arrived at patterns converging with CFS's approach —
 
 These are acknowledged gaps and unresolved tensions in the current design. They're listed here to set expectations and guide future development.
 
-1. **Events domain coherence.** Events is the broadest archive domain and the only one that doesn't cleanly pass the "one kind of information" test. Its contents (itineraries, conference materials, loyalty programs) share a temporal/experiential association rather than a strict information type. The other six domains are crisper. We've framed events as "experiential documentation," but this may need further refinement or redistribution through use.
+1. **Events domain coherence.** Events is the broadest archive domain and the only one that doesn't cleanly pass the "one kind of information" test. Its contents (itineraries, conference materials, loyalty programs) share a temporal/experiential association rather than a strict information type. The other seven domains are crisper. We've framed events as "experiential documentation," but this may need further refinement or redistribution through use.
 
 2. **Collection decision framework.** The current criteria (5+ items sharing a meaningful grouping attribute) work for human judgment but may be underspecified for AI agents. Library categories use convention-driven grouping that forms immediately (see `refs/storage/collections.md`), but the archive threshold and grouping test — "would this grouping help someone browsing the domain find related items faster?" — remain intuitive rather than formally operationalized.
 

@@ -18,11 +18,11 @@ If the agent can read the image reliably, this tool is unnecessary.
 bash tools/ocr/setup.sh
 ```
 
-Creates a venv at `~/.cfs/tools/ocr/.venv` and installs `surya-ocr`, `torch`, and `pillow`.
+Creates a venv at `~/.cfs/tools/ocr/.venv` and installs `surya-ocr`, `torch`, `pillow`, and `requests`.
 
 Prerequisites: Python 3.12+, ~5 GB disk for torch and Surya model weights.
 
-On Apple silicon, Surya auto-detects MPS (Metal) for faster inference; otherwise CPU.
+On Apple silicon, `ocr.py` selects MPS (Metal) for faster inference; otherwise CPU. Set `TORCH_DEVICE` to override.
 
 ## Usage
 
