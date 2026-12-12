@@ -52,7 +52,7 @@ Follow the three CFS principles:
 
 Guidelines by document type:
 
-**Refs** — self-contained, single-purpose, tight. No rationale, no history — just rules and examples.
+**Refs** — single-purpose, tight; reference other refs instead of duplicating them. No rationale, no history — just rules and examples.
 
 **Flows** — complete operational procedures. Follow `refs/_templates/flow.md` for structure. Reference refs, don't duplicate them.
 
