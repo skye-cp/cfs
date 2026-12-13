@@ -16,6 +16,17 @@
 # Each environment activates whichever backends match its signals and
 # capabilities; addresses with non-active backends remain valid typed
 # references but are inert in that session.
+#
+# config.yaml may instead be a pointer to a config kept centrally, so every
+# machine and cloud environment reads one copy. A pointer is a few lines
+# that say where the config is and how to read it; the agent follows them
+# and uses what it finds as this file. For example:
+#
+#   # CFS config pointer. The config is kept centrally on Google Drive.
+#   # Read it with the Google Drive connector, and use it as this file.
+#   config:
+#     account: you@example.com  # pii:allow
+#     path: System/Admin/config.yaml   # from the root of My Drive
 
 # -----------------------------------------------------------------------------
 # Language
