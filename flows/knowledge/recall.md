@@ -24,7 +24,7 @@ Retrieves knowledge content relevant to a query, topic, entity, or task context.
 ## Instructions
 
 - Start from what the query names. An entity leads to its semantic node first, then along its links to related episodic and procedural nodes. A timeframe narrows `Episodic/` by date prefix. A how-to is a procedural: a `<skill-name>/SKILL.md` directory whose name is the skill identifier, linked by its path, `[[Procedural/draft-youtube-storyboard/SKILL|draft-youtube-storyboard]]`.
-- Read and search the vault with whatever capability the environment has. Bundled vault tools are optional (see `tools/`).
+- Read and search the vault with whatever capability the environment has. Bundled tools are optional (see `tools/`).
 - When a matching node points to an external source (a `sources:` field or an inline scheme-prefixed address) and the source's content matters to the query, resolve it through the source's capability. If that is not possible, surface the reference and continue.
 - Surface the content itself (facts, decisions, observations, procedures) as context for the response. References, citations and wikilink lists are surfaced only when asked for.
 - When a fact answer hinges on which of several matching nodes is meant, ask before answering.

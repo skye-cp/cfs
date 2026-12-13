@@ -96,7 +96,7 @@ $PYTHON $SCRIPT mv "Source/Path" "Dest/Parent/"
 $PYTHON $SCRIPT mv "Source/Old Name" "Source/New Name"
 $PYTHON $SCRIPT mv id:1abcXYZ "Dest/Parent/"
 
-# Delete file
+# Delete file permanently (bypasses Drive trash; no flag required for a file)
 $PYTHON $SCRIPT rm "Path/To/File"
 
 # Delete folder (requires -r)
@@ -144,7 +144,7 @@ echo "id1
 id2
 id3" | $PYTHON $SCRIPT restore-rev -f --stdin
 
-# Export Google-native file content (stdout by default, markdown default format)
+# Export Google-native file content (stdout by default; default format md for Docs, xlsx for Sheets, pptx for Slides)
 $PYTHON $SCRIPT export "System/Archive/Entity/Doc"
 $PYTHON $SCRIPT export "System/Archive/Entity/Sheet" --format csv
 

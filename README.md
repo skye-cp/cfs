@@ -108,7 +108,7 @@ CFS operations break into three modes — a default per-turn rhythm that runs si
 </picture>
 </p>
 
-**User-led configuration.** When the user states a routing or naming preference (`rule`) or a knowledge directive (`direct`), CFS persists it to the admin layer. Subsequent operations consult these admin files, so policy applies forward without the user having to repeat themselves.
+**User-led configuration.** When the user states a routing or naming preference (`rule`), CFS persists it to the admin layer. Subsequent operations consult these admin files, so policy applies forward without the user having to repeat themselves. Its knowledge-layer counterpart, `direct` (directives about what the knowledge graph tracks), is a stub that is not yet drafted.
 
 <p align="center">
 <picture>
@@ -171,7 +171,7 @@ For a fuller walkthrough — operations, what runs silently, staged ingestion, m
 - [docs/usage.md](docs/usage.md) — Day-to-day usage: operations, examples, first ingestion, maintenance.
 - [docs/spec.md](docs/spec.md) — Full design specification: rationale, structure, influences, open questions.
 - [flows/](flows/) — Operational flows: knowledge (recall, encode, reflect, direct), storage (find, file, keep, rule), admin (setup, test, update, todo).
-- [refs/](refs/) — Reference material organized by layer: admin (safety, logging), storage (routing, entities, naming, domains, categories, collections).
+- [refs/](refs/) — Reference material organized by layer: admin (safety, addressing, logging), storage (routing, entities, naming, domains, categories, collections), knowledge (naming, nodes, types).
 - [SKILL.md](SKILL.md) — Agent entry point.
 
 CFS is in **alpha**. Both layers are v1 drafts in active use — functional and accumulating real content, with broader validation still ahead.

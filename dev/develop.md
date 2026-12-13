@@ -15,7 +15,7 @@ Covers all development work on CFS: design changes, documentation, refs, flows, 
 If this is your first session on the project, also:
 
 - Explore the project structure — `ls` the directories, read file headers, understand what exists and where.
-- Run `bash dev/setup.sh` to install the project's pre-commit hooks (secrets detection, PII scan, Python lint/format, commit message convention). Requires `pre-commit` on `PATH` — install via `pip3 install pre-commit` or `brew install pre-commit`.
+- Run `bash dev/setup.sh` to install the project's pre-commit hooks (file hygiene, main-via-merge guard, `.env` guard, secrets detection, PII scan, Python lint/format, shell and workflow lint, commit message convention). Requires `pre-commit` on `PATH` — install via `pip3 install pre-commit` or `brew install pre-commit`.
 
 Do not skip this. CFS is a design-heavy project where decisions are interconnected. Changes made without understanding the design context risk contradicting established principles or duplicating resolved decisions.
 
@@ -52,7 +52,7 @@ Follow the three CFS principles:
 
 Guidelines by document type:
 
-**Refs** — self-contained, single-purpose, tight. No rationale, no history — just rules and examples.
+**Refs** — single-purpose, tight; reference other refs instead of duplicating them. No rationale, no history — just rules and examples.
 
 **Flows** — complete operational procedures. Follow `refs/_templates/flow.md` for structure. Reference refs, don't duplicate them.
 
@@ -86,22 +86,23 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 | `refactor` | Restructuring without changing behavior |
 | `chore` | Maintenance, cleanup, dependencies |
 | `test` | Adding or updating tests |
+| `ci` | CI and workflow configuration |
 
-**Scope** — use the affected area when helpful: `docs(spec)`, `refs(routing)`, `flows(file)`, `feat(tools)`.
+**Scope** — use the affected area when helpful: `docs(spec)`, `fix(refs)`, `refactor(flows)`, `feat(tools)`.
 
 **Guidelines:**
 - Subject line — imperative mood, lowercase, no period, under 72 characters.
 - Body — explain WHY, not just what. Link to relevant design decisions or open questions.
 - One concern per commit — don't bundle unrelated changes.
 
-Pre-commit hooks run automatically on each commit — secrets detection, PII scanning, Python linting, and commit convention enforcement. If a hook fails, fix the issue and re-commit.
+Pre-commit hooks run automatically on each commit — file hygiene, the main-via-merge and `.env` guards, secrets detection, PII scanning, Python linting, shell and workflow linting, and commit convention enforcement. If a hook fails, fix the issue and re-commit.
 
 ### Step 4: Review
 
 **Objective:** Verify changes are consistent and complete before pushing.
 
 - Verify changes are consistent with `docs/spec.md` principles and design decisions.
-- Verify refs remain self-contained (no cross-dependencies between ref docs).
+- Verify refs stay single-purpose and reference other refs instead of duplicating them.
 - Verify no PII in any committed file (pre-commit hooks catch structured PII automatically, but review for names and contextual PII manually).
 - Run `git diff` and review your own changes.
 

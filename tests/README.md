@@ -6,7 +6,7 @@ CFS test system — validates flows, refs, and routing logic against declarative
 
 ```
 tests/
-  cases/          Test case definitions (routing, entity, naming, safety, keep, find)
+  cases/          Test case definitions (baseline, routing, entity, naming, safety, keep, find)
   _mock/          Isolated mock environment for test agents
     config.yaml   Points to mock paths (not real storage)
     source/       Test input items (placeholder files)
@@ -14,6 +14,8 @@ tests/
       Archive/
       Library/
       Projects/
+      Unsorted/
+      Memory/     Episodic/, Semantic/, Procedural/
       Admin/      Mock admin state — per-section subsections
         admin/      logs/, todo/
         storage/    sources.md, targets.md, logs/, todo/

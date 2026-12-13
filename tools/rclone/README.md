@@ -52,7 +52,7 @@ After a trash, the ID is gone from the folder and listed by `rclone lsjson --dri
 
 ## Tests
 
-Python 3.10 or newer. They use rclone's local backend plus a fault-injecting shim for duplicates, concurrent writers and failed or short uploads; `trash`/`restore` run against `tests/mockdrive.py`, a small Drive model with IDs, trash and recursive untrash:
+Python 3.10 or newer as `python3` on `PATH` (the shim and mock Drive run through it). They use rclone's local backend plus a fault-injecting shim for duplicates, concurrent writers and failed or short uploads; `trash`/`restore` run against `tests/mockdrive.py`, a small Drive model with IDs, trash and recursive untrash:
 
 ```
 python3 -m unittest discover -s tools/rclone/tests -v
